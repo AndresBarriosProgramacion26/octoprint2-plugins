@@ -1,0 +1,77 @@
+name: sweep
+# Installs every plugin of the OctoPrint repository on two OctoPrint versions and uses it.
+on:
+  schedule:
+    - cron: '41 3 * * 4'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['probe/run.py', 'probe/sweep.py', 'probe/verdict.py', '.github/workflows/sweep.yml']
+
+permissions: {}
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    # Third-party code runs here: no secrets, no write access, nothing cached.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Two OctoPrint environments
+        run: |
+          for v in old new; do python -m venv "venvs/$v"; done
+          venvs/old/bin/pip install -q 'octoprint==1.11.*' wheel
+          venvs/new/bin/pip install -q 'octoprint>=2,<3' wheel
+          venvs/old/bin/octoprint --version; venvs/new/bin/octoprint --version
+      - run: python -m probe.sweep --old venvs/old --new venvs/new --shard ${{ matrix.shard }}/16 --out shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          retention-days: 14
+
+  merge:
+    # A clean machine that only reads the JSON files of the shards.
+    needs: probe
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - run: python3 -m probe.merge shards/shard-*.json
+      - run: python3 -m unittest tests.test_merge tests.test_verdict
+      - name: Commit data
+        run: |
+          git config user.name "octoprint2-plugins bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "data: sweep $(date -u +%F)"
+          ok=0
+          for n in 1 2 3; do
+            if git pull --rebase -X theirs -q origin main && git push; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((n * 15))
+          done
+          [ "$ok" = 1 ]

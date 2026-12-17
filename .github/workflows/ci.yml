@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m venv venvs/old && venvs/old/bin/pip install -q 'octoprint==1.11.*' wheel
+          python -m venv venvs/new && venvs/new/bin/pip install -q 'octoprint>=2,<3' wheel
+      - run: OLD=venvs/old NEW=venvs/new python -m unittest -v

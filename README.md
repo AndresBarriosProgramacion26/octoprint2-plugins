@@ -1,0 +1,55 @@
+# octoprint2-plugins
+
+Which plugins of the [OctoPrint plugin repository](https://plugins.octoprint.org) still work after updating to OctoPrint 2?
+
+OctoPrint 2.0 removed APIs that had been deprecated for years. The plugins that still used them stop loading, or load and fail later. This project installs each plugin on OctoPrint 1.11 and on OctoPrint 2, uses both for a minute and compares the logs.
+
+Results: [`data/index.json`](data/index.json), refreshed every Thursday. Verdict changes are in `data/events.json`.
+
+Unofficial: not affiliated with the OctoPrint project.
+
+## What is tested
+
+For each plugin, with the archive that OctoPrint's plugin manager would download:
+
+1. Install it with pip next to each OctoPrint, on Python 3.11.
+2. Start the server, open the page and read the settings.
+3. Connect to OctoPrint's virtual printer, upload a small G-code file and print it.
+4. Collect the errors that belong to the plugin. Only the ones that OctoPrint 1.11 did not log count.
+
+If something looks broken, the whole comparison runs again, and it is reported only if both runs agree.
+
+| Verdict | Meaning |
+|---|---|
+| `broken` | It loaded on 1.11 and does not on 2, or the page, the connection or the print stops working with it |
+| `errors` | It loads on 2, but logs errors that it did not log on 1.11 |
+| `no-new-errors` | It loads and nothing new was logged |
+| `already-broken` | It does not load on this 1.11 setup either |
+| `not-installable` | pip could not install it on either |
+| `untested` | No comparison was possible |
+
+## What is not tested
+
+- **The browser side.** A plugin whose JavaScript fails on OctoPrint 2 can still show `no-new-errors`.
+- **Real hardware, accounts and settings.** Plugins run with their default settings, without GPIO, cameras or a Raspberry Pi. Code that needs them does not run.
+- **Every feature.** `no-new-errors` is not a promise that everything in the plugin works.
+
+## Check your own plugin
+
+This runs the plugin's code, so do it only with plugins you trust.
+
+```
+python3.11 -m venv old && old/bin/pip install 'octoprint==1.11.*' wheel
+python3.11 -m venv new && new/bin/pip install 'octoprint>=2,<3' wheel
+python3 -m probe.run --base old --plugin path/to/plugin --out old.json
+python3 -m probe.run --base new --plugin path/to/plugin --out new.json
+python3 -c "import json; from probe.verdict import verdict; print(json.dumps(verdict(json.load(open('old.json')), json.load(open('new.json'))), indent=1))"
+```
+
+To find deprecated calls in the source of a plugin, use [octoscanner](https://github.com/jacopotediosi/octoscanner). The official [migration guide](https://docs.octoprint.org/en/main/plugins/migration_2_0_0.html) lists every change.
+
+## Wrong row?
+
+Open an issue with the plugin id. Rows are only changed by fixing the test, not by hand.
+
+The code was written by an AI agent. MIT license.
