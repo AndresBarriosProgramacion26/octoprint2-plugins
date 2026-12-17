@@ -1,1 +1,162 @@
-[]
+[
+ {
+  "date": "2026-12-17",
+  "id": "filamentreload",
+  "title": "Filament Sensor Reloaded",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.4.4"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "enclosure",
+  "title": "OctoPrint-Enclosure",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "4.13.2"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "filamentmanager",
+  "title": "FilamentManager",
+  "from": "already-broken",
+  "to": "broken",
+  "version": null
+ },
+ {
+  "date": "2026-12-17",
+  "id": "octolapse",
+  "title": "Octolapse",
+  "from": "not-installable",
+  "to": "no-new-errors",
+  "version": "0.4.5"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "DryRun",
+  "title": "DryRun",
+  "from": "already-broken",
+  "to": "broken",
+  "version": null
+ },
+ {
+  "date": "2026-12-17",
+  "id": "filamentsensorsimplified",
+  "title": "Filament Sensor Simplified",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.3.3"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "emergencystopsimplified",
+  "title": "Emergency Stop Simplified",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.1.1"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "GPIOShutdown",
+  "title": "GPIO Shutdown",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.0.4"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "cooldownfan",
+  "title": "OctoPrint-Cooldownfan",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.0.0"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "heatbedsavety",
+  "title": "OctoPrint-HeatBedSavety",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.1.0"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "smartfilamentsensor",
+  "title": "Octoprint-Smart-Filament-Sensor",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.2"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "display_panel",
+  "title": "OctoPrint Micro Panel",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "3.0.2"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "OctoBuddy",
+  "title": "OctoBuddy",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.0.5"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "gpiocontrol",
+  "title": "GPIO Control",
+  "from": "already-broken",
+  "to": "broken",
+  "version": "1.0.8"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "filament_scale",
+  "title": "Filament Scale Enhanced",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.2.12"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "gpiofancontroller",
+  "title": "OctoPrint-GpioFanController",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.3.1"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "gpiorgbcontroller",
+  "title": "OctoPrint-GpioRgbController",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.3.3"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "LightControls",
+  "title": "OctoPrint-LightControls",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.5.0"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "autoprint",
+  "title": "OctoPrint-Autoprint",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "1.1.0"
+ },
+ {
+  "date": "2026-12-17",
+  "id": "moonraker_connector",
+  "title": "Moonraker Connector",
+  "from": "already-broken",
+  "to": "no-new-errors",
+  "version": "0.1.2"
+ }
+]
