@@ -53,6 +53,10 @@ python3 -c "import json; from probe.verdict import verdict; print(json.dumps(ver
 
 To find deprecated calls in the source of a plugin, use [octoscanner](https://github.com/jacopotediosi/octoscanner). The official [migration guide](https://docs.octoprint.org/en/main/plugins/migration_2_0_0.html) lists every change.
 
+## Known issues and fixes
+
+[`data/links.json`](data/links.json) holds links to an issue or a pull request for plugins with problems. They are added by hand and shown only while the test still finds a problem. Pull requests with more are welcome.
+
 ## Wrong row?
 
 Open an issue with the plugin id. Rows are only changed by fixing the test, not by hand.

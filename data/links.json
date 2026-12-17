@@ -1,0 +1,23 @@
+{
+ "octolapse": [
+  {"url": "https://github.com/FormerLurker/Octolapse/issues/978", "text": "The downgrade is reported in Octolapse #978"},
+  {"url": "https://github.com/FormerLurker/Octolapse/pull/977", "text": "Fix proposed in Octolapse #977"}
+ ],
+ "prusaslicerthumbnails": [
+  {"url": "https://github.com/jneilliii/OctoPrint-PrusaSlicerThumbnails/issues/148", "text": "Reported in #148, where the author says that OctoPrint 2 extracts thumbnails itself"}
+ ],
+ "filamentmanager": [
+  {"url": "https://github.com/OllisGit/OctoPrint-FilamentManager/pull/135", "text": "Fix proposed in #135"},
+  {"url": "https://github.com/OllisGit/OctoPrint-FilamentManager/pull/134", "text": "Another fix proposed in #134"}
+ ],
+ "gpiocontrol": [{"url": "https://github.com/catgiggle/OctoPrint-GpioControl/pull/50", "text": "Fix proposed in #50"}],
+ "automaticshutdown": [{"url": "https://github.com/OctoPrint/OctoPrint-AutomaticShutdown/pull/37", "text": "Fix proposed in #37"}],
+ "tuyasmartplug": [{"url": "https://github.com/ziirish/OctoPrint-TuyaSmartplug/pull/68", "text": "Fix proposed in #68"}],
+ "ngrok": [{"url": "https://github.com/fieldOfView/OctoPrint-ngrok/pull/38", "text": "Fixed in the devel branch (#38), not released yet"}],
+ "octobullet": [{"url": "https://github.com/OctoPrint/OctoPrint-Pushbullet/pull/37", "text": "Fix proposed in #37"}],
+ "DryRun": [{"url": "https://github.com/OllisGit/OctoPrint-DryRun/pull/14", "text": "Fix proposed in #14"}],
+ "onedrive_files": [{"url": "https://github.com/cp2004/OctoPrint-OneDriveFileSync/pull/27", "text": "Fix proposed in #27"}],
+ "SafetyPrinter": [{"url": "https://github.com/SinisterRj/Octoprint_SafetyPrinter/pull/10", "text": "Fix proposed in #10"}],
+ "BLOCKS": [{"url": "https://github.com/HugoCLSC/OctoPrint-BLOCKS/pull/8", "text": "Fix proposed in #8"}],
+ "astroprint": [{"url": "https://github.com/AstroPrint/OctoPrint-AstroPrint/pull/126", "text": "Fix proposed in #126"}]
+}

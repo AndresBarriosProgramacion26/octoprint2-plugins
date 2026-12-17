@@ -24,6 +24,7 @@ LABEL = {
     "not-installable": "Could not be installed",
     "untested": "Not tested",
 }
+BAD = ("broken", "errors", "downgrades")
 COMM = ("It uses octoprint.util.comm without importing it. OctoPrint 1.11 had it loaded already, 2 does not. "
         "The fix is one line, \"import octoprint.util.comm\". It can also work by luck, "
         "if another of your plugins imports that module first.")
@@ -43,7 +44,7 @@ def anchor(i):
     return quote(i.lower(), safe="-_.")
 
 
-def details(p):
+def details(p, links=()):
     out = [f"<p>{e(p['reason'][:1].upper() + p['reason'][1:])}.</p>"]
     if p.get("old_error"):
         out.append(f"<p>On 1.11: <code>{e(p['old_error'])}</code></p>")
@@ -61,16 +62,18 @@ def details(p):
         out.append(f"<p>{e(hint(p))}</p>")
     if p.get("old_tools"):
         out.append("<p>pip could only install it with an old setuptools (below 66).</p>")
+    for x in links:
+        out.append(f'<p><a href="{e(x["url"])}">{e(x["text"])}</a></p>')
     return "".join(out)
 
 
-def row(p):
+def row(p, links=()):
     a = anchor(p["id"])
     title = e(p["title"] or p["id"])
     link = p["homepage"] or p["page"]
     name = f'<a href="{e(link)}" rel="nofollow">{title}</a>' if link else title
     gone = " <small>abandoned</small>" if p["abandoned"] else ""
-    body = details(p) if p["verdict"] != "no-new-errors" or p.get("old_error") or p.get("old_tools") else ""
+    body = details(p, links if p["verdict"] in BAD else ()) if p["verdict"] != "no-new-errors" or p.get("old_error") or p.get("old_tools") else ""
     return (f'<tr id="{e(a)}" data-v="{p["verdict"]}" data-n="{e((p["id"] + "|" + (p["title"] or "")).lower())}">'
             f'<td>{name}{gone}<br><small><a href="#{e(a)}">{e(p["id"])}</a> {e(p["version"] or "")}</small></td>'
             f'<td class="num">{p["instances"]:,}</td>'
@@ -111,12 +114,14 @@ show();
 """
 
 
-def page(d):
+def page(d, links=None):
+    links = links or {}
     ps = d["plugins"]
     n = {k: [p for p in ps if p["verdict"] == k] for k in LABEL}
     total = sum(p["instances"] for p in ps)
     bad = n["broken"] + n["errors"]
     down = n["downgrades"]
+    fixes = sum(any("/pull/" in x["url"] for x in links.get(p["id"], ())) for p in bad + down)
     order = {k: i for i, k in enumerate(LABEL)}
     rows = sorted(ps, key=lambda p: (order[p["verdict"]] > 2, -p["instances"], p["id"].lower()))
     options = "".join(f'<option value="{k}">{LABEL[k]} ({len(n[k])})</option>' for k in LABEL)
@@ -131,7 +136,8 @@ def page(d):
 is installed on OctoPrint {e(d['old'])} and on {e(d['new'])}. Both print a small file on the virtual printer, and the logs are compared.
 Last run: {e(d['generated'])}.</p>
 <p><strong>{len(bad)} plugins break or log new errors on OctoPrint 2.</strong>
-{f"Installing {len(down)} others replaces OctoPrint 2 with 1.11. " if down else ""}{len(n['no-new-errors'])} load without new errors, and {len(ps) - len(bad) - len(down) - len(n['no-new-errors'])} could not be compared.</p>
+{f"Installing {len(down)} others replaces OctoPrint 2 with 1.11. " if down else ""}{len(n['no-new-errors'])} load without new errors, and {len(ps) - len(bad) - len(down) - len(n['no-new-errors'])} could not be compared.
+{f"{fixes} of the plugins with problems have a fix on GitHub that the plugin manager does not install yet. It is linked in their row." if fixes else ""}</p>
 <p>The test does not look at the browser side of a plugin and has no real printer, sensors or accounts,
 so “{LABEL['no-new-errors']}” does not promise that every feature works.
 <a href="{REPO}#what-is-tested">How it is tested</a>. Unofficial, not affiliated with OctoPrint.</p>
@@ -143,7 +149,7 @@ so “{LABEL['no-new-errors']}” does not promise that every feature works.
 <p id="count" role="status">{len(ps)} plugins</p>
 <table><thead><tr><th>Plugin</th><th class="num">Installs</th><th>On OctoPrint 2</th></tr></thead>
 <tbody>
-{chr(10).join(row(p) for p in rows)}
+{chr(10).join(row(p, links.get(p["id"], ())) for p in rows)}
 </tbody></table>
 <p>“Installs” is the number of instances seen in the last month by OctoPrint's anonymous usage tracking ({total:,} in total).</p>
 <p><a href="index.json">Data (JSON)</a> · <a href="feed.xml">RSS of changes</a> · <a href="{REPO}">Code</a> ·
@@ -168,7 +174,7 @@ def build(data, out):
     data, out = Path(data), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     d = json.loads((data / "index.json").read_text())
-    (out / "index.html").write_text(page(d))
+    (out / "index.html").write_text(page(d, json.loads((data / "links.json").read_text())))
     (out / "feed.xml").write_text(feed(json.loads((data / "events.json").read_text())))
     shutil.copy(data / "index.json", out / "index.json")
     return d

@@ -1,6 +1,9 @@
+import json
+import re
 import unittest
 import xml.dom.minidom
 from html.parser import HTMLParser
+from pathlib import Path
 
 from probe.site import feed, page
 
@@ -30,6 +33,24 @@ class Site(unittest.TestCase):
         err = {"message": "AttributeError: module 'octoprint.util' has no attribute 'comm'", "where": None, "context": ""}
         self.assertIn("one line", page(data(plug("a", "errors", errors=[err]))))
         self.assertNotIn("one line", page(data(plug("a"))))
+
+    def test_links_only_while_there_is_a_problem(self):
+        links = {"a": [{"url": "https://github.com/x/y/pull/1", "text": "Fix <proposed>"}]}
+        bad = page(data(plug("a", "broken")), links)
+        self.assertIn('href="https://github.com/x/y/pull/1">Fix &lt;proposed&gt;', bad)
+        self.assertIn("1 of the plugins", bad)
+        good = page(data(plug("a")), links)
+        self.assertNotIn("y/pull/1", good)
+        self.assertNotIn("of the plugins with problems", good)
+
+    def test_links_file(self):
+        root = Path(__file__).resolve().parent.parent / "data"
+        ids = {p["id"] for p in json.loads((root / "index.json").read_text())["plugins"]}
+        for i, xs in json.loads((root / "links.json").read_text()).items():
+            self.assertIn(i, ids)
+            for x in xs:
+                self.assertEqual(set(x), {"url", "text"})
+                self.assertTrue(re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/(issues|pull)/\d+", x["url"]), x["url"])
 
     def test_html_is_balanced(self):
         stack, test = [], self
