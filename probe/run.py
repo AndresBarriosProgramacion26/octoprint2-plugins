@@ -44,6 +44,10 @@ plugins:
 GCODE = "M117 probe\nG28\nM104 S0\n;LAYER:0\nG1 X10 Y10 Z0.2 F3000\n;LAYER:1\nG1 X20 Y20 Z0.4 E1\n" + "G1 X10 Y10\nG1 X20 Y20\n" * 10 + "M105\n"
 # the environment of the child is built from scratch, never inherited
 KEEP = ("PATH", "LANG", "LC_ALL", "TMPDIR")
+# pins that do nothing, the same on both versions
+FAKE_PINS = {"PYTHONPATH": str(Path(__file__).resolve().parent / "stubs"), "GPIOZERO_PIN_FACTORY": "mock"}
+# the last versions with everything that old setup.py files import
+OLD_TOOLS = ["setuptools<66", "wheel<0.46"]
 
 
 def clean_env(home, **extra):
@@ -177,16 +181,22 @@ def exercise(api, steps):
 def probe(base, source=None, keep=None):
     tmp = Path(tempfile.mkdtemp(prefix="probe-"))
     res = {"octoprint": None, "installed": None, "keys": {}, "started": False, "steps": {},
-           "plugins": {}, "log": "", "install_log": ""}
+           "plugins": {}, "log": "", "install_log": "", "old_tools": False}
     try:
         home = tmp / "home"
         home.mkdir()
         py = make_overlay(base, tmp / "venv")
         if source:
             cmd = [f"{base}/bin/python", "-m", "pip", "--python", py, "install", "--no-cache-dir"]
-            if not has_pyproject(source):
+            isolated = has_pyproject(source)
+            if not isolated:
                 cmd.append("--no-build-isolation")
             code, out = run(cmd + [str(source)], home, 600)
+            if code != 0 and not isolated:
+                # many installs still have the build tools of the day the plugin was added
+                run(cmd + OLD_TOOLS, home, 300)
+                code, out = run(cmd + [str(source)], home, 600)
+                res["old_tools"] = code == 0
             res["install_log"] = out[-6000:]
             res["installed"] = code == 0
             if code != 0:
@@ -205,7 +215,7 @@ def probe(base, source=None, keep=None):
         port = free_port()
         with open(tmp / "out.txt", "wb") as f:
             p = subprocess.Popen(octo + ["serve", "--host", "127.0.0.1", "--port", str(port)],
-                                 env=clean_env(home), cwd=home, stdout=f, stderr=f,
+                                 env=clean_env(home, **FAKE_PINS), cwd=home, stdout=f, stderr=f,
                                  stdin=subprocess.DEVNULL, start_new_session=True)
         try:
             api = Api(port)

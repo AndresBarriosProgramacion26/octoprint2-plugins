@@ -35,6 +35,16 @@ class Live(unittest.TestCase):
     def test_missing_hardware_is_not_blamed_on_the_update(self):
         self.assertEqual(self.both("hardware")["verdict"], "no-new-errors")
 
+    def test_pins_exist(self):
+        r = probe(os.path.abspath(NEW), str(HERE / "gpio"))
+        self.assertIn("no_such_attribute", r["log"])
+        self.assertTrue(r["plugins"]["gpio"]["enabled"])
+
+    def test_removed_import_behind_another_failure(self):
+        v = self.both("oldbroken")
+        self.assertEqual(v["verdict"], "broken", v)
+        self.assertIn("no_such_dependency", v["old_error"])
+
     def test_environment_is_not_inherited(self):
         os.environ["PROBE_SECRET"] = "x"
         from probe.run import clean_env

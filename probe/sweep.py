@@ -45,7 +45,11 @@ def commit_of(path):
 def install_reason(log):
     lines = [x.strip() for x in log.splitlines()
              if re.search(r"error|Error|No module named|requires a different", x)]
-    lines = [x for x in lines if not re.search(r"metadata-generation-failed|subprocess|did not run|See above|note:", x)]
+    lines = [x for x in lines if not re.search(
+        r"metadata-generation-failed|subprocess|did not run|See above|note:|Encountered error|Failed to build", x)]
+    # the first real cause says more than "gcc failed"
+    causes = [x for x in lines if re.search(r"\w+Error: |fatal error: |requires a different", x)]
+    lines = causes or lines
     return re.sub(r"/tmp/\S+", "<tmp>", lines[-1])[:300] if lines else None
 
 
@@ -73,6 +77,8 @@ def check(plugin, old, new):
                 v["errors"] = same
         if v["verdict"] == "not-installable":
             v["detail"] = install_reason(b["install_log"])
+        if a["old_tools"] or b["old_tools"]:
+            v["old_tools"] = True
         seen = next(iter(b["plugins"].values()), None) or next(iter(a["plugins"].values()), {})
         row.update(v, version=seen.get("version"), octoprint=[a["octoprint"], b["octoprint"]],
                    loaded=[loaded(a), loaded(b)])

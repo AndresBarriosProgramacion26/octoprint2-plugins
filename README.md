@@ -17,11 +17,13 @@ For each plugin, with the archive that OctoPrint's plugin manager would download
 3. Connect to OctoPrint's virtual printer, upload a small G-code file and print it.
 4. Collect the errors that belong to the plugin. Only the ones that OctoPrint 1.11 did not log count.
 
+Both versions get a fake `RPi.GPIO` whose pins do nothing, and the mock pins of `gpiozero`, so plugins that use them can load. If pip fails, it is tried again with `setuptools<66`, which still has what old `setup.py` files import.
+
 If something looks broken, the whole comparison runs again, and it is reported only if both runs agree.
 
 | Verdict | Meaning |
 |---|---|
-| `broken` | It loaded on 1.11 and does not on 2, or the page, the connection or the print stops working with it |
+| `broken` | It loaded on 1.11 and does not on 2, or it needs an OctoPrint API that 2 removed, or the page, the connection or the print stops working with it |
 | `errors` | It loads on 2, but logs errors that it did not log on 1.11 |
 | `no-new-errors` | It loads and nothing new was logged |
 | `already-broken` | It does not load on this 1.11 setup either |
@@ -31,7 +33,9 @@ If something looks broken, the whole comparison runs again, and it is reported o
 ## What is not tested
 
 - **The browser side.** A plugin whose JavaScript fails on OctoPrint 2 can still show `no-new-errors`.
-- **Real hardware, accounts and settings.** Plugins run with their default settings, without GPIO, cameras or a Raspberry Pi. Code that needs them does not run.
+- **Real hardware, accounts and settings.** Plugins run with their default settings, without cameras, sensors or a Raspberry Pi. Pins are fake: they accept everything and never change.
+- **Other Python versions.** Everything runs on Python 3.11. A plugin marked `already-broken` may load on an older Python with 1.11; `old_error` says what stopped it here.
+- **Plugins together.** Each one runs alone. Some rows depend on that: a plugin that uses `octoprint.util.comm` without importing it fails alone, and works if another plugin imported it first.
 - **Every feature.** `no-new-errors` is not a promise that everything in the plugin works.
 
 ## Check your own plugin

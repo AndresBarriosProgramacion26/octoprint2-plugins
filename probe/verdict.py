@@ -8,6 +8,10 @@ import re
 RECORD = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3} - (\S+) - ([A-Z]+) - (.*)$")
 FRAME = re.compile(r'File "([^"]+)", line (\d+), in (\S+)')
 EXC = re.compile(r"^(\w[\w.]*(?:Error|Exception|Exit|Interrupt|NotFound|Warning|Timeout)\b.*)$")
+# an import or attribute of OctoPrint itself that is not there
+REMOVED = re.compile(r"^(?:ImportError: cannot import name .* from 'octoprint[.']"
+                     r"|ModuleNotFoundError: No module named 'octoprint[.']"
+                     r"|AttributeError: module 'octoprint[.'])")
 ORDER = ["broken", "errors", "no-new-errors", "already-broken", "not-installable", "untested"]
 
 
@@ -69,6 +73,20 @@ def loaded(result):
         (result["plugins"].get(k) or {}).get("enabled") for k in result["keys"])
 
 
+def why_not_loaded(result):
+    """One line with the reason a plugin did not load, or None."""
+    errors = plugin_errors(result)
+    if errors:
+        return errors[-1]["message"]
+    for r in records(result["log"]):
+        # OctoPrint writes the display name here, and this is the only plugin that is not bundled
+        if re.match(r"Plugin .* (is not compatible to|can't be compiled under) Python", r["text"]):
+            return r["text"][:300]
+    if any((result["plugins"].get(k) or {}).get("incompatible") for k in result["keys"]):
+        return "it declares itself incompatible"
+    return None
+
+
 def verdict(old, new):
     """{'verdict', 'reason', 'errors'}: errors are only the ones that are new."""
     def out(v, reason, errors=()):
@@ -90,7 +108,15 @@ def verdict(old, new):
     before = {e["sig"] for e in plugin_errors(old)}
     fresh = [e for e in plugin_errors(new) if e["sig"] not in before]
     if not loaded(old):
-        return out("already-broken", "it does not load on the old version either", fresh)
+        # whatever stopped it on the old version, this one has no way around it
+        gone = [e for e in fresh if REMOVED.search(e["message"])]
+        why = why_not_loaded(old)
+        if loaded(new):
+            v = out("errors" if fresh else "no-new-errors", "it loads on the new version, but not on the old one", fresh)
+            return {**v, "old_error": why}
+        v = (out("broken", "it needs something that the new version removed", gone) if gone else
+             out("already-broken", "it does not load on the old version either", fresh))
+        return {**v, "old_error": why}
     if not loaded(new):
         return out("broken", "it no longer loads", fresh)
     lost = [s for s, ok in old["steps"].items() if ok and not new["steps"].get(s)]

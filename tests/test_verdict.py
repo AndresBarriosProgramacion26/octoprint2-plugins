@@ -55,6 +55,25 @@ class Verdict(unittest.TestCase):
         self.check("broken", result(), result(plugins={"foo": {"enabled": False}}))
         self.check("already-broken", result(plugins={}), result(plugins={}))
 
+    def test_old_version_fails_for_another_reason(self):
+        off = {"foo": {"enabled": False}}
+        old = result(tb(exc="ModuleNotFoundError: No module named 'x'"), plugins=off)
+        v = self.check("broken", old, result(
+            tb(exc="ImportError: cannot import name 'admin_permission' from 'octoprint.server' (<tmp>/x.py)"), plugins=off))
+        self.assertEqual(v["old_error"], "ModuleNotFoundError: No module named 'x'")
+        self.assertIn("admin_permission", v["errors"][0]["message"])
+        for exc in ("ImportError: cannot import name 'y' from 'octoprint_foo.util'", "ModuleNotFoundError: No module named 'y'"):
+            self.check("already-broken", old, result(tb(exc=exc), plugins=off))
+
+    def test_only_the_new_version_loads_it(self):
+        self.check("no-new-errors", result(plugins={}), result())
+        self.check("errors", result(plugins={}), result(tb()))
+
+    def test_python_2_only(self):
+        line = "2026-12-16 21:34:10,900 - octoprint.plugin.core - WARNING - Plugin Foo Bar (1.0) is not compatible to Python 3.11.18 (compatibility string: >=2.7,<3).\n"
+        r = result(line, plugins={"foo": {"enabled": False}})
+        self.assertIn("compatibility string", self.check("already-broken", r, r)["old_error"])
+
     def test_a_lost_step_is_broken(self):
         v = self.check("broken", result(), result(steps={"page": True, "print": False}))
         self.assertIn("print", v["reason"])
