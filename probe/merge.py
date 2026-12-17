@@ -38,6 +38,10 @@ def clean(row):
         out["detail"] = text(row["detail"], 300)
     if row.get("old_error"):
         out["old_error"] = text(row["old_error"], 300)
+    if isinstance(row.get("replaced"), str) and re.fullmatch(r"[\w.+]{1,20}", row["replaced"]):
+        out["replaced"] = row["replaced"]
+    if row.get("kept") in ORDER:
+        out["kept"] = row["kept"]
     if row.get("old_tools") is True:
         out["old_tools"] = True
     for k, n in HEX.items():
@@ -61,7 +65,8 @@ def merge(registry, shards, previous, today):
         got = fresh.get(p["id"])
         if not got:  # its shard was lost: keep what we knew
             got = {k: v for k, v in before.get(p["id"], {}).items() if k in
-                   ("verdict", "reason", "errors", "version", "detail", "old_error", "old_tools", "sha256", "commit", "octoprint", "checked")}
+                   ("verdict", "reason", "errors", "version", "detail", "old_error", "old_tools", "replaced", "kept",
+                    "sha256", "commit", "octoprint", "checked")}
             got = got or {"verdict": "untested", "reason": "not run yet", "errors": [], "checked": None}
         stats = p.get("stats") or {}
         rows.append({"id": p["id"], "title": text(p.get("title"), 120), "author": text(str(p.get("author") or ""), 120),

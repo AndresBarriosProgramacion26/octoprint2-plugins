@@ -4,7 +4,7 @@ Which plugins of the [OctoPrint plugin repository](https://plugins.octoprint.org
 
 OctoPrint 2.0 removed APIs that had been deprecated for years. The plugins that still used them stop loading, or load and fail later. This project installs each plugin on OctoPrint 1.11 and on OctoPrint 2, uses both for a minute and compares the logs.
 
-Results: [`data/index.json`](data/index.json), refreshed every Thursday. Verdict changes are in `data/events.json`.
+**Results: https://jesusborobia3.github.io/octoprint2-plugins/**, refreshed every Thursday, with an [RSS feed](https://jesusborobia3.github.io/octoprint2-plugins/feed.xml) of changes. The data is in [`data/index.json`](data/index.json).
 
 Unofficial: not affiliated with the OctoPrint project.
 
@@ -25,6 +25,7 @@ If something looks broken, the whole comparison runs again, and it is reported o
 |---|---|
 | `broken` | It loaded on 1.11 and does not on 2, or it needs an OctoPrint API that 2 removed, or the page, the connection or the print stops working with it |
 | `errors` | It loads on 2, but logs errors that it did not log on 1.11 |
+| `downgrades` | Installing it makes pip replace OctoPrint 2 with 1.11, because their requirements do not fit together. It is then tested as if it had been there before the update (`kept`) |
 | `no-new-errors` | It loads and nothing new was logged |
 | `already-broken` | It does not load on this 1.11 setup either |
 | `not-installable` | pip could not install it on either |

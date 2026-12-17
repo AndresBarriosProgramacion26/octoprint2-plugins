@@ -74,6 +74,12 @@ class Verdict(unittest.TestCase):
         r = result(line, plugins={"foo": {"enabled": False}})
         self.assertIn("compatibility string", self.check("already-broken", r, r)["old_error"])
 
+    def test_pip_replaced_octoprint(self):
+        v = self.check("downgrades", result(), result(replaced="1.11.8"))
+        self.assertEqual((v["replaced"], v["kept"]), ("1.11.8", "no-new-errors"))
+        v = self.check("errors", result(), result(tb(), replaced="1.11.8"))
+        self.assertEqual(v["replaced"], "1.11.8")
+
     def test_a_lost_step_is_broken(self):
         v = self.check("broken", result(), result(steps={"page": True, "print": False}))
         self.assertIn("print", v["reason"])

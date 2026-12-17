@@ -4,3 +4,4 @@ build/
 venvs/
 work/
 *.pyc
+site/

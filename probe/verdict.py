@@ -12,7 +12,7 @@ EXC = re.compile(r"^(\w[\w.]*(?:Error|Exception|Exit|Interrupt|NotFound|Warning|
 REMOVED = re.compile(r"^(?:ImportError: cannot import name .* from 'octoprint[.']"
                      r"|ModuleNotFoundError: No module named 'octoprint[.']"
                      r"|AttributeError: module 'octoprint[.'])")
-ORDER = ["broken", "errors", "no-new-errors", "already-broken", "not-installable", "untested"]
+ORDER = ["broken", "errors", "downgrades", "no-new-errors", "already-broken", "not-installable", "untested"]
 
 
 def records(log):
@@ -88,6 +88,18 @@ def why_not_loaded(result):
 
 
 def verdict(old, new):
+    """Like compare(), and looks at what pip did to OctoPrint itself."""
+    v = compare(old, new)
+    if new.get("replaced") and not old.get("replaced"):
+        v["replaced"] = new["replaced"]
+        if v["verdict"] not in ("broken", "errors"):
+            v["kept"] = v["verdict"]
+            v["verdict"] = "downgrades"
+            v["reason"] = "installing it makes pip replace OctoPrint with " + new["replaced"]
+    return v
+
+
+def compare(old, new):
     """{'verdict', 'reason', 'errors'}: errors are only the ones that are new."""
     def out(v, reason, errors=()):
         return {"verdict": v, "reason": reason,

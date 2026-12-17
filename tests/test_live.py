@@ -45,6 +45,13 @@ class Live(unittest.TestCase):
         self.assertEqual(v["verdict"], "broken", v)
         self.assertIn("no_such_dependency", v["old_error"])
 
+    def test_pip_downgrades_octoprint(self):
+        new = probe(os.path.abspath(NEW), str(HERE / "oldpillow"))
+        self.assertTrue(new["replaced"].startswith("1."), new["replaced"])
+        self.assertTrue(new["octoprint"].startswith("2."), new["octoprint"])
+        self.assertTrue(new["plugins"]["oldpillow"]["enabled"])
+        self.assertEqual(verdict(probe(os.path.abspath(OLD), str(HERE / "oldpillow")), new)["verdict"], "downgrades")
+
     def test_environment_is_not_inherited(self):
         os.environ["PROBE_SECRET"] = "x"
         from probe.run import clean_env

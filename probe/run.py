@@ -109,6 +109,32 @@ def plugin_keys(overlay_site):
     return keys
 
 
+def dist_name(x):
+    return re.sub(r"[-_.]+", "-", x).lower()
+
+
+def dists(site):
+    """{name: version} of the packages installed right there."""
+    out = {}
+    for d in Path(site).glob("*.dist-info"):
+        name, _, version = d.name[:-len(".dist-info")].rpartition("-")
+        out[dist_name(name)] = version
+    return out
+
+
+def requirements(site):
+    """Requirements of the plugin packages, without the ones of their extras."""
+    out = []
+    for ep in Path(site).glob("*.dist-info/entry_points.txt"):
+        if "octoprint.plugin]" in ep.read_text("utf-8", "replace"):
+            for line in (ep.parent / "METADATA").read_text("utf-8", "replace").splitlines():
+                if not line:
+                    break
+                if line.lower().startswith("requires-dist:") and not re.search(r"\bextra\s*==", line):
+                    out.append(line.split(":", 1)[1].strip())
+    return out
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -181,7 +207,7 @@ def exercise(api, steps):
 def probe(base, source=None, keep=None):
     tmp = Path(tempfile.mkdtemp(prefix="probe-"))
     res = {"octoprint": None, "installed": None, "keys": {}, "started": False, "steps": {},
-           "plugins": {}, "log": "", "install_log": "", "old_tools": False}
+           "plugins": {}, "log": "", "install_log": "", "old_tools": False, "replaced": None}
     try:
         home = tmp / "home"
         home.mkdir()
@@ -201,7 +227,26 @@ def probe(base, source=None, keep=None):
             res["installed"] = code == 0
             if code != 0:
                 return res
-            res["keys"] = plugin_keys(site_packages(py))
+            site = site_packages(py)
+            res["replaced"] = dists(site).get("octoprint")
+            if res["replaced"]:
+                # pip swapped OctoPrint for another version. To test the plugin anyway, leave it as if it had
+                # been there before the update: OctoPrint's own packages win, only what is missing is added.
+                have = dists(site_packages(f"{base}/bin/python"))
+                need = [r for r in requirements(site)
+                        if dist_name(re.match(r"[\w.-]+", r)[0]) not in have]
+                shutil.rmtree(tmp / "venv")
+                py = make_overlay(base, tmp / "venv")
+                if res["old_tools"]:
+                    run(cmd + OLD_TOOLS, home, 300)
+                code, out = run(cmd + ["--no-deps", str(source)], home, 600)
+                if code == 0 and need:
+                    code, out = run([c for c in cmd if c != "--no-build-isolation"] + need, home, 600)
+                res["install_log"] += out[-6000:]
+                if code != 0:
+                    return res
+                site = site_packages(py)
+            res["keys"] = plugin_keys(site)
         data = tmp / "data"
         data.mkdir()
         (data / "config.yaml").write_text(CONFIG)

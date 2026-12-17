@@ -75,6 +75,8 @@ def check(plugin, old, new):
                 v = {"verdict": "untested", "reason": "two runs gave different results", "errors": []}
             else:
                 v["errors"] = same
+        if a["octoprint"] and a["octoprint"] == b["octoprint"]:
+            v = {"verdict": "untested", "reason": "both runs used the same OctoPrint", "errors": []}
         if v["verdict"] == "not-installable":
             v["detail"] = install_reason(b["install_log"])
         if a["old_tools"] or b["old_tools"]:
