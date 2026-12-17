@@ -217,16 +217,23 @@
    "homepage": "https://formerlurker.github.io/Octolapse/",
    "instances": 4123,
    "abandoned": false,
-   "verdict": "no-new-errors",
-   "reason": "it loads and no new error was logged",
-   "errors": [],
+   "verdict": "errors",
+   "reason": "it loads, but raises errors it did not raise before",
+   "errors": [
+    {
+     "message": "AttributeError: module 'octoprint.server.util.flask' has no attribute 'admin_validator'",
+     "where": "octoprint_octolapse/__init__.py:3788",
+     "context": "There was an error while retrieving additional server routes from plugin hook octolapse"
+    }
+   ],
    "version": "0.4.5",
+   "replaced": "1.11.8",
    "old_tools": true,
    "sha256": "1bd751afff8e34e3deb9fcd7a32dccb53650a139bbb22996e67ab85f543cad6e",
    "commit": "9865f00ea0507ad995b6a2b78f3b32245667105c",
    "octoprint": [
     "1.11.8",
-    "1.11.8"
+    "2.0.3"
    ],
    "checked": "2026-12-17"
   },
@@ -1997,15 +2004,17 @@
    "homepage": "https://github.com/cmuche/octoprint-timelapseplus",
    "instances": 354,
    "abandoned": false,
-   "verdict": "no-new-errors",
-   "reason": "it loads and no new error was logged",
+   "verdict": "downgrades",
+   "reason": "installing it makes pip replace OctoPrint with 1.11.8",
    "errors": [],
    "version": "1.4.1",
+   "replaced": "1.11.8",
+   "kept": "no-new-errors",
    "sha256": "4b387e6ecee748c007bf43b12138ad13172f4d2108eccea6ea08cf0af1ac5389",
    "commit": "e94b503b3b870765a489018612c1ddeb5496b64d",
    "octoprint": [
     "1.11.8",
-    "1.11.8"
+    "2.0.3"
    ],
    "checked": "2026-12-17"
   },
@@ -5542,8 +5551,8 @@
    "homepage": "https://github.com/awenelo/OctoPrint-MetadataPreprocessor",
    "instances": 36,
    "abandoned": false,
-   "verdict": "untested",
-   "reason": "two runs gave different results",
+   "verdict": "no-new-errors",
+   "reason": "it loads and no new error was logged",
    "errors": [],
    "version": "0.2.1",
    "sha256": "7838fe1873a01859a0dfbe5fea282955b8b8528c6e03520f1914743bca1529d4",
@@ -8292,15 +8301,17 @@
    "homepage": "https://github.com/printpal-io/OctoPrint-Printwatch",
    "instances": 0,
    "abandoned": false,
-   "verdict": "no-new-errors",
-   "reason": "it loads and no new error was logged",
+   "verdict": "downgrades",
+   "reason": "installing it makes pip replace OctoPrint with 1.11.8",
    "errors": [],
    "version": "1.3.1",
+   "replaced": "1.11.8",
+   "kept": "no-new-errors",
    "sha256": "6951e5f31c0c39be251e83736c728936f1e165945b7dda928f34285693131581",
    "commit": "b721ddda6fc0a9e5fa9160bc1aadd0c14c88253c",
    "octoprint": [
     "1.11.8",
-    "1.11.8"
+    "2.0.3"
    ],
    "checked": "2026-12-17"
   },
